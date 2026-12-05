@@ -22,7 +22,7 @@ public class FileAnalyzer {
     public int countWords(String path) throws IOException {
         int count = 0;
         try (BufferedReader bufferedReader = new BufferedReader(new FileReader(path))) {
-            String line = "";
+            String line;
             while ((line = bufferedReader.readLine()) != null) {
                 String[] words = line.split(" ");
                 for (int i = 0; i < words.length; i++) {
@@ -92,7 +92,7 @@ public class FileAnalyzer {
                             .replace(",", "")
                             .replace("!", "")
                             .replace("?", "");
-                    if (cleaned.length() > cleaned.length()) {
+                    if (cleaned.length() > longest.length()) {
                         longest = cleaned;
                     }
                 }
@@ -104,12 +104,10 @@ public class FileAnalyzer {
     public int countCharacter(String path, char c) throws IOException {
         int count = 0;
         try (BufferedReader bufferedReader = new BufferedReader(new FileReader(path))) {
-            String line;
-            while ((line = bufferedReader.readLine()) != null) {
-                for (int i = 0; i < line.length(); i++) {
-                    if (line.charAt(i) == c) {
-                        count++;
-                    }
+            int symbol;
+            while ((symbol = bufferedReader.read()) != -1) {
+                if (symbol == c) {
+                    count++;
                 }
             }
         }
@@ -142,22 +140,8 @@ public class FileAnalyzer {
         return count;
     }
 
-    public String replaceWord(String path, String oldWord, String newWord) throws IOException {
-        String text = "";
-        try (BufferedReader bufferedReader = new BufferedReader(new FileReader(path))) {
-            String line;
-            while ((line = bufferedReader.readLine()) != null) {
-                text += line.replaceAll(oldWord, newWord) + System.lineSeparator();
-            }
-        }
-        return text;
-    }
-
     public void writeAnalysisToFile(String path, String outputPath) throws IOException {
         File file = new File(outputPath);
-        if (!file.exists()) {
-            file.createNewFile();
-        }
 
         int countWords = countWords(path);
         int countCharacters = countCharacters(path);
@@ -166,15 +150,16 @@ public class FileAnalyzer {
         String longestLine = findLongestLine(path);
 
         String ls = System.lineSeparator();
-        String report = "File Analysis Report" + ls + ls
-                + "Count words: " + countWords + ls
-                + "Count characters: " + countCharacters + ls
-                + "Count lines: " + countLines + ls
-                + "Longest word: " + longestWord + ls
-                + "Longest line: " + longestLine + ls;
+        StringBuilder report = new StringBuilder();
+        report.append("File Analysis Report").append(ls).append(ls)
+                .append("Count words: ").append(countWords).append(ls)
+                .append("Count characters: ").append(countCharacters).append(ls)
+                .append("Count lines: ").append(countLines).append(ls)
+                .append("Longest word: ").append(longestWord).append(ls)
+                .append("Longest line: ").append(longestLine).append(ls);
 
         try (BufferedWriter bufferedWriter = new BufferedWriter(new FileWriter(file))) {
-            bufferedWriter.write(report);
+            bufferedWriter.write(String.valueOf(report));
         }
     }
 }
