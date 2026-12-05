@@ -1,7 +1,0 @@
-File Analysis Report
-
-Count words: 26
-Count characters: 182
-Count lines: 5
-Longest word: applications
-Longest line: Java is a powerful programming language.
